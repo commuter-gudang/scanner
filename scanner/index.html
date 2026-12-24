@@ -21,7 +21,18 @@ button{min-height:48px;padding:0 22px;border:0;border-radius:10px;font-weight:80
 
 <script>
 var v=document.getElementById('v'),m=document.getElementById('m'),hasil=document.getElementById('hasil');
-var FMT=['code_128','code_39','ean_13','ean_8','upc_a','qr_code','data_matrix'];
+var FMT=[
+ 'code_128',
+ 'code_39',
+ 'ean_13',
+ 'ean_8',
+ 'upc_a',
+ 'upc_e',
+ 'itf',
+ 'codabar',
+ 'qr_code',
+ 'data_matrix'
+];
 var baca=null,stream=null,jalan=false,sibuk=false,siapP=null;
 function s(t){m.textContent=t;}
 window.onerror=function(msg){s('Terjadi kesalahan: '+msg);};
@@ -77,29 +88,72 @@ function gambar(){
 }
 
 function pakaiZX(){
- var Z=window.ZXing,h=new Map();
- h.set(Z.DecodeHintType.TRY_HARDER,true);
- h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.DATA_MATRIX]);
- var r=new Z.MultiFormatReader();r.setHints(h);
- baca=function(){
-  if(!gambar())return Promise.resolve('');
-  try{return Promise.resolve(r.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText());}
-  catch(e){return Promise.resolve('');}
- };
+  var Z=window.ZXing;
+  var h=new Map();
+
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[
+    Z.BarcodeFormat.CODE_128,
+    Z.BarcodeFormat.CODE_39,
+    Z.BarcodeFormat.EAN_13,
+    Z.BarcodeFormat.EAN_8,
+    Z.BarcodeFormat.UPC_A,
+    Z.BarcodeFormat.UPC_E,
+    Z.BarcodeFormat.ITF,
+    Z.BarcodeFormat.CODABAR,
+    Z.BarcodeFormat.QR_CODE,
+    Z.BarcodeFormat.DATA_MATRIX
+  ]);
+
+  // Menghilangkan TRY_HARDER agar proses lebih ringan
+  var r=new Z.MultiFormatReader();
+  r.setHints(h);
+
+  baca=function(){
+    if(!gambar())return Promise.resolve('');
+
+    try{
+      var bitmap=new Z.BinaryBitmap(
+        new Z.HybridBinarizer(
+          new Z.HTMLCanvasElementLuminanceSource(cv)
+        )
+      );
+
+      return Promise.resolve(r.decode(bitmap).getText());
+
+    }catch(e){
+      return Promise.resolve('');
+    }
+  };
 }
 function siap(){
- if('BarcodeDetector' in window&&BarcodeDetector.getSupportedFormats){
-  return BarcodeDetector.getSupportedFormats().then(function(f){
-   var pk=FMT.filter(function(x){return f.indexOf(x)>-1;});
-   if(!pk.length)throw new Error('format');
-   var d=new BarcodeDetector({formats:pk});
-   baca=function(){
-    if(!gambar())return Promise.resolve('');
-    return d.detect(cv).then(function(r){return r.length?r[0].rawValue:'';});
-   };
-  }).catch(function(){return muatZXing().then(pakaiZX);});
- }
- return muatZXing().then(pakaiZX);
+  if('BarcodeDetector' in window && BarcodeDetector.getSupportedFormats){
+    return BarcodeDetector.getSupportedFormats().then(function(f){
+
+      var pk=FMT.filter(function(x){
+        return f.indexOf(x)>-1;
+      });
+
+      if(!pk.length)throw new Error('format');
+
+      var d=new BarcodeDetector({formats:pk});
+
+      // Membaca langsung dari video kamera
+      baca=function(){
+        if(!v.videoWidth || !v.videoHeight){
+          return Promise.resolve('');
+        }
+
+        return d.detect(v).then(function(r){
+          return r && r.length ? r[0].rawValue : '';
+        });
+      };
+
+    }).catch(function(){
+      return muatZXing().then(pakaiZX);
+    });
+  }
+
+  return muatZXing().then(pakaiZX);
 }
 
 /* ===== Kamera dan pemindai disiapkan bersamaan ===== */
