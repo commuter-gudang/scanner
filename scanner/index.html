@@ -181,7 +181,7 @@ function mulai(){
  .then(function(){
   kandidat='';hitung=0;
   jalan=true;
-  s('Arahkan barcode ke dalam kotak. (v10)');
+  s('Scanner cepat aktif. Arahkan barcode ke dalam kotak.');
   jadwal();
  })
  .catch(function(e){
@@ -214,7 +214,7 @@ function jadwal(){
 function loop(){
  if(!jalan)return;
  jadwal();
- if(sibuk||!baca||v.readyState<2||!v.videoWidth)return;
+ if(sibuk||!baca||v.readyState<2||!v.videoWidth||!v.videoHeight)return;
  sibuk=true;
  baca().then(function(t){
   sibuk=false;
