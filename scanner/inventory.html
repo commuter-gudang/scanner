@@ -1,14 +1,20 @@
 <!DOCTYPE html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COMMUTER INVENTORY</title>
-<style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
-<iframe id="app" allow="camera *"></iframe>
-<script>
-var q=location.search;
-var kode=new URLSearchParams(q).get('kode')||'';
-// Kalau yang discan QR rak/lemari, buka isi raknya
-if(/^https:\/\/(script\.google\.com|rahmanabddul-cyber\.github\.io)\/.*[?&]rak=/.test(kode))q=new URL(kode).search;
-document.getElementById('app').src=
-  'https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec'+q;
-</script>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commuter Inventory</title>
+  <style>
+    html, body { margin:0; height:100%; overflow:hidden; }
+    iframe { border:0; width:100%; height:100%; }
+  </style>
+</head>
+<body>
+  <iframe id="app" allow="camera; fullscreen" allowfullscreen></iframe>
+  <script>
+    var APP = "https://script.google.com/macros/s/ID_DEPLOYMENT/exec";
+    // teruskan ?kode=...&lokasi=... ke aplikasi
+    document.getElementById("app").src = APP + window.location.search;
+  </script>
+</body>
+</html>
