@@ -340,7 +340,9 @@ function selesai(t){
  if(balik&&/^https:\/\/script\.google\.com\//.test(balik)){
   var tujuan=balik+(balik.indexOf('?')>-1?'&':'?')+'kode='+encodeURIComponent(t)+'&lokasi='+encodeURIComponent(lok)+'&fs='+fs;
   s('Terbaca: '+t+' — membuka barang...');
-    setTimeout(function(){location.replace('inventory.html'+new URL(tujuan).search);},500); /* beri waktu bunyi selesai */
+      var rak=/^https:\/\/script\.google\.com\/.*[?&]rak=/.test(t);
+  var buka='https://rahmanabddul-cyber.github.io/scanner/inventory.html'+new URL(rak?t:tujuan).search;
+  setTimeout(function(){location.replace(buka);},500); /* beri waktu bunyi selesai */
   return;
  }
  document.getElementById('kode').textContent=t;
