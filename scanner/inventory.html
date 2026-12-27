@@ -14,7 +14,10 @@
   <script>
     var APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
     // teruskan ?kode=...&lokasi=... ke aplikasi
-    document.getElementById("app").src = APP + window.location.search;
+        var q = window.location.search;
+    var kode = new URLSearchParams(q).get('kode') || '';
+    if (/[?&]rak=/.test(kode)) q = kode.substring(kode.indexOf('?'));
+    document.getElementById("app").src = APP + q;
   </script>
 </body>
 </html>
