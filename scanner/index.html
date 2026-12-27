@@ -339,7 +339,8 @@ function selesai(t){
    var APLIKASI='https://commuter-gudang.github.io/scanner/inventory.html';
  if(/^https:\/\/(script\.google\.com|rahmanabddul-cyber\.github\.io|commuter-gudang\.github\.io)\/.*[?&]rak=/.test(t)){
   s('QR rak terbaca, membuka isi rak...');
-  var isi=APLIKASI+new URL(t).search;
+    var isi=APLIKASI+new URL(t).search,cari=new URLSearchParams(location.search).get('cari');
+  if(cari)isi+='&cari='+encodeURIComponent(cari);
   setTimeout(function(){location.replace(isi);},500);
   return;
  }
