@@ -336,6 +336,12 @@ function selesai(t){
  },60);
  if(navigator.vibrate)try{navigator.vibrate(80);}catch(e){}
  var fr=document.querySelector('.frame');if(fr)fr.classList.add('ok');
+  if(/^https:\/\/(script\.google\.com|rahmanabddul-cyber\.github\.io)\/.*[?&]rak=/.test(t)){
+  s('QR rak terbaca, membuka isi rak...');
+  var isi='https://rahmanabddul-cyber.github.io/scanner/inventory.html'+new URL(t).search;
+  setTimeout(function(){location.replace(isi);},500);
+  return;
+ }
  var q=new URLSearchParams(location.search),balik=q.get('balik'),lok=q.get('lokasi')||'',fs=q.get('fs')||'0';
  if(balik&&/^https:\/\/script\.google\.com\//.test(balik)){
   var tujuan=balik+(balik.indexOf('?')>-1?'&':'?')+'kode='+encodeURIComponent(t)+'&lokasi='+encodeURIComponent(lok)+'&fs='+fs;
