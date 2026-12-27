@@ -8,7 +8,7 @@
 var q=location.search;
 var kode=new URLSearchParams(q).get('kode')||'';
 // Kalau yang discan QR rak/lemari, buka isi raknya
-if(/^https:\/\/script\.google\.com\/.*[?&]rak=/.test(kode))q=new URL(kode).search;
+if(/^https:\/\/(script\.google\.com|rahmanabddul-cyber\.github\.io)\/.*[?&]rak=/.test(kode))q=new URL(kode).search;
 document.getElementById('app').src=
   'https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec'+q;
 </script>
