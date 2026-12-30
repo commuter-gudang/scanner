@@ -7,17 +7,25 @@
   <style>
     html, body { margin:0; height:100%; overflow:hidden; }
     iframe { border:0; width:100%; height:100%; }
+#muat { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0756a3; color:#fff; font-family:Arial,sans-serif; text-align:center; padding:20px; }
+#muat i { width:42px; height:42px; border:5px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:putar 1s linear infinite; }
+@keyframes putar { to { transform:rotate(360deg); } }
   </style>
 </head>
 <body>
-  <iframe id="app" allow="camera; fullscreen" allowfullscreen></iframe>
+  <link rel="preconnect" href="https://script.google.com">
+<iframe id="app" allow="camera; fullscreen" allowfullscreen></iframe>
+<div id="muat"><i></i><b>COMMUTER INVENTORY</b><span id="pesan">Memuat aplikasi...</span></div>
   <script>
     var APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
     // teruskan ?kode=...&lokasi=... ke aplikasi
         var q = window.location.search;
     var kode = new URLSearchParams(q).get('kode') || '';
     if (/[?&]rak=/.test(kode)) q = kode.substring(kode.indexOf('?'));
-    document.getElementById("app").src = APP + q;
+    var app = document.getElementById("app");
+app.onload = function () { document.getElementById("muat").style.display = "none"; };
+setTimeout(function () { document.getElementById("pesan").textContent = "Masih memuat, periksa koneksi internet..."; }, 15000);
+app.src = APP + q;
   </script>
 </body>
 </html>
