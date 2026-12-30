@@ -118,7 +118,7 @@ function pakaiZX(){
         )
       );
 
-      return Promise.resolve(r.decode(bitmap).getText());
+      return Promise.resolve(r.decodeWithState(bitmap).getText());
 
     }catch(e){
       return Promise.resolve('');
