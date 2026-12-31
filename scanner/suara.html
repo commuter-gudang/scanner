@@ -101,7 +101,11 @@ if (!SR) {
     try { rec.start(); $("status").textContent = "Mendengarkan..."; } catch (e) {}
   };
   rec.onresult = e => {
-    let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "").replace(/\bnomor\b/gi, "no");
+        let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "")
+      .replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1")
+      .replace(/^(tolong\s+)?((carikan|cari|lokasi|tunjukkan)(\s+saya)?|(arahkan|petunjuk arah)(\s+saya)?(\s+ke)?)\s+/i, "")
+      .replace(/\b(nomor|no)\b\.?/gi, " ")
+      .replace(/\s+/g, " ").trim();
     if (/^[\d\s.\-]+$/.test(q)) q = q.replace(/\D/g, "");
     cari(q);
   };
