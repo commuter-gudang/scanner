@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cari dengan Suara</title>
+<style>
+  body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#f4f4f4;color:#222}
+  button,a{display:block;box-sizing:border-box;width:100%;max-width:320px;margin:14px auto;padding:16px;border:0;border-radius:12px;font-size:18px;text-decoration:none}
+  #mic{background:#d71920;color:#fff}
+  #cari{background:#1565c0;color:#fff;display:none}
+  #kembali{background:#ddd;color:#222}
+  #hasil{font-size:24px;font-weight:bold;min-height:32px}
+</style>
+</head>
+<body>
+  <h2>Cari Barang dengan Suara</h2>
+  <p id="status">Tekan tombol lalu sebutkan nama barang</p>
+  <p id="hasil"></p>
+  <button id="mic">🎤 Mulai Bicara</button>
+  <a id="cari" target="_top">🔍 Cari Barang Ini</a>
+  <a id="kembali" target="_top">Kembali ke Aplikasi</a>
+
+<script>
+const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
+const $ = id => document.getElementById(id);
+$("kembali").href = APP;
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  $("status").textContent = "Browser ini belum mendukung suara. Gunakan Chrome.";
+  $("mic").style.display = "none";
+} else {
+  const rec = new SR();
+  rec.lang = "id-ID";
+  rec.interimResults = true;
+
+  $("mic").onclick = () => {
+    $("hasil").textContent = "";
+    $("cari").style.display = "none";
+    try { rec.start(); $("status").textContent = "Mendengarkan..."; } catch (e) {}
+  };
+
+  rec.onresult = e => {
+    let teks = Array.from(e.results).map(r => r[0].transcript).join(" ").trim();
+    teks = teks.replace(/[.?!]+$/, "");
+    if (/^[\d\s.\-]+$/.test(teks)) teks = teks.replace(/\D/g, ""); // nomor material
+    $("hasil").textContent = teks;
+    if (e.results[e.results.length - 1].isFinal && teks) {
+      $("cari").href = APP + "?kode=" + encodeURIComponent(teks);
+      $("cari").style.display = "block";
+      $("status").textContent = "Sudah benar? Tekan cari, atau ulangi.";
+    }
+  };
+
+  rec.onerror = e => {
+    $("status").textContent = e.error === "not-allowed"
+      ? "Izin mikrofon ditolak. Izinkan di pengaturan situs."
+      : "Suara tidak terdengar, coba lagi.";
+  };
+}
+</script>
+</body>
+</html>
