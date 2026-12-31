@@ -47,7 +47,8 @@ if (!SR) {
     if (/^[\d\s.\-]+$/.test(teks)) teks = teks.replace(/\D/g, ""); // nomor material
     $("hasil").textContent = teks;
     if (e.results[e.results.length - 1].isFinal && teks) {
-      $("cari").href = APP + "?kode=" + encodeURIComponent(teks);
+            const lokasi = new URLSearchParams(location.search).get("lokasi") || "";
+      $("cari").href = APP + "?kode=" + encodeURIComponent(teks) + "&lokasi=" + encodeURIComponent(lokasi);
       $("cari").style.display = "block";
       $("status").textContent = "Sudah benar? Tekan cari, atau ulangi.";
     }
