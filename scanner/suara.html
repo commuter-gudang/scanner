@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cari dengan Suara</title>
 <style>
-  body{font-family:sans-serif;margin:0 auto;max-width:480px;padding:16px;background:#f4f4f4;color:#222;text-align:center}
-    select,button{display:block;box-sizing:border-box;width:100%;min-height:52px;margin:12px 0;padding:14px 16px;border:1px solid transparent;border-radius:10px;font-family:inherit;font-size:16px;font-weight:600;text-align:center}
-  select{background-color:#fff;border-color:#cbd5e1;color:#1e293b;text-align-last:center}
-  button{cursor:pointer;transition:transform .12s,filter .12s}
-  button:active{transform:scale(.98);filter:brightness(.94)}
-  #mic{background:linear-gradient(135deg,#167bd0,#063d78);color:#fff;letter-spacing:.3px;box-shadow:0 4px 12px rgba(7,86,163,.28)}
-  #kembali{background:#fff;color:#0756a3;border-color:#0756a3}
-  .kartu{background:#fff;border-radius:12px;padding:12px;margin:10px 0;text-align:left;line-height:1.5}
-  .kartu.bisa{cursor:pointer;border-left:6px solid #d71920}
-  .lihat{color:#d71920;font-weight:bold}
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+  body{font-family:'Plus Jakarta Sans',sans-serif;margin:0 auto;max-width:480px;padding:20px 16px;background:linear-gradient(180deg,#e8f2ff,#f7f9fc 45%);min-height:100vh;box-sizing:border-box;color:#172033;text-align:center}
+  h2{font-size:21px;font-weight:800;letter-spacing:-.3px;color:#063d78;margin:14px 0 22px}
+  h2::after{content:"";display:block;width:48px;height:4px;border-radius:4px;background:#e11d2a;margin:10px auto 0}
+  select,button{display:block;box-sizing:border-box;width:100%;min-height:54px;margin:12px 0;padding:14px 16px;border:1px solid transparent;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;text-align:center;animation:masuk .45s ease both}
+  select{background-color:#fff;border-color:#cfdcec;color:#1e293b;text-align-last:center}
+  button{cursor:pointer;transition:transform .15s,filter .15s}
+  button:active{transform:scale(.97);filter:brightness(.93)}
+  #mic{position:relative;overflow:hidden;min-height:62px;border-radius:999px;background:linear-gradient(135deg,#1686e5,#063d78);color:#fff;letter-spacing:.4px;box-shadow:0 8px 20px rgba(7,86,163,.32);animation-delay:.08s}
+  #mic::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:kilau 3s infinite}
+  #mic.dengar{background:linear-gradient(135deg,#f0313f,#a80f18);animation:denyut 1.2s infinite}
+  #kembali{background:#fff;color:#0756a3;border-color:#bcd3ee;border-radius:999px;animation-delay:.16s}
+  #status{font-size:14px;font-weight:600;color:#47617f}
+  .kartu{background:#fff;border-radius:14px;padding:14px;margin:10px 0;text-align:left;line-height:1.6;border:1px solid #e2eaf5;animation:masuk .4s ease both}
+  .kartu.bisa{cursor:pointer;border-left:5px solid #0756a3}
+  .lihat{color:#0756a3;font-weight:700}
   #denah{display:none;position:fixed;inset:0;background:#f3f4f6;z-index:10;flex-direction:column}
   #denah iframe{flex:1;width:100%;border:0}
-  #denah button{margin:0;border-radius:0;background:#222;color:#fff}
+  #denah button{margin:0;border-radius:0;background:#063d78;color:#fff;animation:none}
+  @keyframes masuk{from{opacity:0;transform:translateY(12px)}}
+  @keyframes kilau{0%,60%{left:-60%}100%{left:130%}}
+  @keyframes denyut{0%{box-shadow:0 0 0 0 rgba(225,29,42,.5)}100%{box-shadow:0 0 0 16px rgba(225,29,42,0)}}
+  @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -135,6 +145,11 @@ if (!SR) {
     $("status").textContent = e.error === "not-allowed" ? "Izin mikrofon ditolak." : "Suara tidak terdengar, coba lagi.";
   };
 }
+</script>
+<script>
+new MutationObserver(() => {
+  $("mic").classList.toggle("dengar", $("status").textContent === "Mendengarkan...");
+}).observe($("status"), { childList: true });
 </script>
 </body>
 </html>
