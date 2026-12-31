@@ -96,9 +96,23 @@ if (!SR) {
 } else {
   const rec = new SR();
   rec.lang = "id-ID";
+    let batas;
+  const status = t => $("status").textContent = t;
   $("mic").onclick = () => {
-    if (!$("lokasi").value) { $("status").textContent = "Pilih lokasi dulu."; return; }
-    try { rec.start(); $("status").textContent = "Mendengarkan..."; } catch (e) {}
+    if (!$("lokasi").value) { status("Pilih lokasi dulu."); return; }
+    try {
+      rec.start();
+      status("Mendengarkan...");
+      clearTimeout(batas);
+      batas = setTimeout(() => { rec.abort(); status("Tidak ada respons. Tekan lagi."); }, 10000);
+    } catch (e) {
+      rec.abort();
+      status("Mikrofon belum siap. Tekan sekali lagi.");
+    }
+  };
+  rec.onend = () => {
+    clearTimeout(batas);
+    if ($("status").textContent === "Mendengarkan...") status("Suara tidak tertangkap. Tekan lagi.");
   };
   rec.onresult = e => {
         let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "")
