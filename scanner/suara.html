@@ -5,26 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cari dengan Suara</title>
 <style>
-  body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#f4f4f4;color:#222}
-  button,a{display:block;box-sizing:border-box;width:100%;max-width:320px;margin:14px auto;padding:16px;border:0;border-radius:12px;font-size:18px;text-decoration:none}
-  #mic{background:#d71920;color:#fff}
-  #cari{background:#1565c0;color:#fff;display:none}
-  #kembali{background:#ddd;color:#222}
-  #hasil{font-size:24px;font-weight:bold;min-height:32px}
+  body{font-family:sans-serif;margin:0 auto;max-width:480px;padding:16px;background:#f4f4f4;color:#222;text-align:center}
+  select,button,a{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:14px;border:0;border-radius:12px;font-size:17px;text-align:center;text-decoration:none}
+  select{background:#fff}
+  #mic{background:#d71920;color:#fff;font-weight:bold}
+  a{background:#ddd;color:#222}
+  .kartu{background:#fff;border-radius:12px;padding:12px;margin:10px 0;text-align:left;line-height:1.5}
 </style>
 </head>
 <body>
   <h2>Cari Barang dengan Suara</h2>
-  <p id="status">Tekan tombol lalu sebutkan nama barang</p>
-  <p id="hasil"></p>
+  <select id="lokasi">
+    <option value="">Pilih lokasi</option>
+    <option>C006</option><option>C007</option><option>C008</option>
+    <option>C009</option><option>C013</option><option>C020</option>
+  </select>
   <button id="mic">🎤 Mulai Bicara</button>
-  <a id="cari" target="_top">🔍 Cari Barang Ini</a>
+  <p id="status"></p>
+  <div id="hasil"></div>
   <a id="kembali" target="_top">Kembali ke Aplikasi</a>
 
 <script>
 const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
 const $ = id => document.getElementById(id);
 $("kembali").href = APP;
+$("lokasi").value = new URLSearchParams(location.search).get("lokasi") || "";
+
+function baris(induk, teks, tebal) {
+  const el = document.createElement(tebal ? "b" : "div");
+  el.textContent = teks;
+  induk.appendChild(el);
+}
+
+async function cari(q) {
+  $("hasil").textContent = "";
+  $("status").textContent = 'Mencari "' + q + '"...';
+  try {
+    const res = await fetch(APP + "?api=suara&lokasi=" + encodeURIComponent($("lokasi").value) + "&q=" + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data.success) { $("status").textContent = data.message; return; }
+    $("status").textContent = '"' + q + '": ' + data.total + " barang" + (data.total > 30 ? " (ditampilkan 30)" : "");
+    data.items.forEach(x => {
+      const k = document.createElement("div");
+      k.className = "kartu";
+      baris(k, x.nama, true);
+      baris(k, "No. " + x.material);
+      baris(k, "Stok: " + x.stok + " " + x.satuan);
+      if (x.rak) baris(k, "RAK: " + x.rak);
+      else if (x.lemari) baris(k, "LEMARI: " + x.lemari);
+      $("hasil").appendChild(k);
+    });
+  } catch (e) {
+    $("status").textContent = "Gagal mengambil data. Periksa internet dan deploy aplikasi.";
+  }
+}
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) {
@@ -33,31 +67,17 @@ if (!SR) {
 } else {
   const rec = new SR();
   rec.lang = "id-ID";
-  rec.interimResults = true;
-
   $("mic").onclick = () => {
-    $("hasil").textContent = "";
-    $("cari").style.display = "none";
+    if (!$("lokasi").value) { $("status").textContent = "Pilih lokasi dulu."; return; }
     try { rec.start(); $("status").textContent = "Mendengarkan..."; } catch (e) {}
   };
-
   rec.onresult = e => {
-    let teks = Array.from(e.results).map(r => r[0].transcript).join(" ").trim();
-    teks = teks.replace(/[.?!]+$/, "");
-    if (/^[\d\s.\-]+$/.test(teks)) teks = teks.replace(/\D/g, ""); // nomor material
-    $("hasil").textContent = teks;
-    if (e.results[e.results.length - 1].isFinal && teks) {
-            const lokasi = new URLSearchParams(location.search).get("lokasi") || "";
-      $("cari").href = APP + "?kode=" + encodeURIComponent(teks) + "&lokasi=" + encodeURIComponent(lokasi);
-      $("cari").style.display = "block";
-      $("status").textContent = "Sudah benar? Tekan cari, atau ulangi.";
-    }
+    let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "");
+    if (/^[\d\s.\-]+$/.test(q)) q = q.replace(/\D/g, "");
+    cari(q);
   };
-
   rec.onerror = e => {
-    $("status").textContent = e.error === "not-allowed"
-      ? "Izin mikrofon ditolak. Izinkan di pengaturan situs."
-      : "Suara tidak terdengar, coba lagi.";
+    $("status").textContent = e.error === "not-allowed" ? "Izin mikrofon ditolak." : "Suara tidak terdengar, coba lagi.";
   };
 }
 </script>
