@@ -23,12 +23,12 @@
   <button id="mic">🎤 Mulai Bicara</button>
   <p id="status"></p>
   <div id="hasil"></div>
-  <a id="kembali" target="_top">Kembali ke Aplikasi</a>
+   <button id="kembali" type="button">Kembali ke Aplikasi</button>
 
 <script>
 const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
 const $ = id => document.getElementById(id);
-$("kembali").href = APP;
+$("kembali").onclick = () => parent.postMessage({ aksi: "tutupSuara" }, location.origin);
 $("lokasi").value = new URLSearchParams(location.search).get("lokasi") || "";
 
 function baris(induk, teks, tebal) {
