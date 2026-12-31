@@ -128,6 +128,9 @@ if (!SR) {
     if (parent !== window) parent.postMessage({ suara: q }, location.origin);
     else cari(q);
   };
+    rec.onaudioend = () => setTimeout(() => {
+    if ($("status").textContent === "Mendengarkan...") status("Suara tidak terdengar, tekan lagi.");
+  }, 2000);
   rec.onerror = e => {
     $("status").textContent = e.error === "not-allowed" ? "Izin mikrofon ditolak." : "Suara tidak terdengar, coba lagi.";
   };
