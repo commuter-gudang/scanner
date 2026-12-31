@@ -27,18 +27,22 @@ app.onload = function () { document.getElementById("muat").style.display = "none
 setTimeout(function () { document.getElementById("pesan").textContent = "Masih memuat, periksa koneksi internet..."; }, 15000);
 app.src = APP + q;
 
-var lapisan = null;
+var lapisan = null, sumber = null, asal = '';
 window.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.aksi === 'bukaSuara' && /\.googleusercontent\.com$/.test(e.origin) && !lapisan) {
+    sumber = e.source;   // ingat halaman Scanner
+    asal = e.origin;
     lapisan = document.createElement('iframe');
-    lapisan.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;background:#f4f4f4;z-index:10';
+    lapisan.allow = 'microphone';
+    lapisan.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#f4f4f4;z-index:10';
     lapisan.src = 'scanner/suara.html?lokasi=' + encodeURIComponent(d.lokasi || '');
     document.body.appendChild(lapisan);
   }
-  if (d.aksi === 'tutupSuara' && e.origin === location.origin && lapisan) {
+  if (e.origin === location.origin && lapisan && (d.aksi === 'tutupSuara' || d.suara)) {
     lapisan.remove();
     lapisan = null;
+    if (d.suara && sumber) sumber.postMessage({ suara: d.suara }, asal);
   }
 });
   </script>
