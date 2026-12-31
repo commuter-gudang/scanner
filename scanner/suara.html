@@ -107,7 +107,8 @@ if (!SR) {
       .replace(/\b(nomor|no)\b\.?/gi, " ")
       .replace(/\s+/g, " ").trim();
     if (/^[\d\s.\-]+$/.test(q)) q = q.replace(/\D/g, "");
-    cari(q);
+        if (parent !== window) parent.postMessage({ suara: q }, location.origin);
+    else cari(q);
   };
   rec.onerror = e => {
     $("status").textContent = e.error === "not-allowed" ? "Izin mikrofon ditolak." : "Suara tidak terdengar, coba lagi.";
