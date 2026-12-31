@@ -6,11 +6,15 @@
 <title>Cari dengan Suara</title>
 <style>
   body{font-family:sans-serif;margin:0 auto;max-width:480px;padding:16px;background:#f4f4f4;color:#222;text-align:center}
-  select,button,a{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:14px;border:0;border-radius:12px;font-size:17px;text-align:center;text-decoration:none}
+  select,button{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:14px;border:0;border-radius:12px;font-size:17px;text-align:center}
   select{background:#fff}
   #mic{background:#d71920;color:#fff;font-weight:bold}
-  a{background:#ddd;color:#222}
   .kartu{background:#fff;border-radius:12px;padding:12px;margin:10px 0;text-align:left;line-height:1.5}
+  .kartu.bisa{cursor:pointer;border-left:6px solid #d71920}
+  .lihat{color:#d71920;font-weight:bold}
+  #denah{display:none;position:fixed;inset:0;background:#f3f4f6;z-index:10;flex-direction:column}
+  #denah iframe{flex:1;width:100%;border:0}
+  #denah button{margin:0;border-radius:0;background:#222;color:#fff}
 </style>
 </head>
 <body>
@@ -23,25 +27,43 @@
   <button id="mic">🎤 Mulai Bicara</button>
   <p id="status"></p>
   <div id="hasil"></div>
-   <button id="kembali" type="button">Kembali ke Aplikasi</button>
+  <button id="kembali" type="button">Kembali ke Aplikasi</button>
+
+  <div id="denah">
+    <button id="tutupDenah" type="button">← Kembali ke hasil suara</button>
+    <iframe id="bingkai" title="Denah rak"></iframe>
+  </div>
 
 <script>
 const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZixMS0XJta8IIV0kdY8cvVRnxf9NCXT9rwi3yaBdGXgFA/exec";
 const $ = id => document.getElementById(id);
 $("kembali").onclick = () => parent.postMessage({ aksi: "tutupSuara" }, location.origin);
 $("lokasi").value = new URLSearchParams(location.search).get("lokasi") || "";
+$("tutupDenah").onclick = () => {
+  $("denah").style.display = "none";
+  $("bingkai").src = "about:blank";
+};
 
 function baris(induk, teks, tebal) {
   const el = document.createElement(tebal ? "b" : "div");
   el.textContent = teks;
   induk.appendChild(el);
+  return el;
+}
+
+function bukaDenah(x, gudang) {
+  const jenis = x.rak ? "RAK" : "LEMARI";
+  const nama = String(x.rak || x.lemari).split(/[,;]/)[0].trim().replace(/\.\d+\.\d+$/, "");
+  $("bingkai").src = APP + "?" + new URLSearchParams({ rak: nama, gudang: gudang, jenis: jenis, cari: x.material });
+  $("denah").style.display = "flex";
 }
 
 async function cari(q) {
+  const gudang = $("lokasi").value;
   $("hasil").textContent = "";
   $("status").textContent = 'Mencari "' + q + '"...';
   try {
-    const res = await fetch(APP + "?api=suara&lokasi=" + encodeURIComponent($("lokasi").value) + "&q=" + encodeURIComponent(q));
+    const res = await fetch(APP + "?api=suara&lokasi=" + encodeURIComponent(gudang) + "&q=" + encodeURIComponent(q));
     const data = await res.json();
     if (!data.success) { $("status").textContent = data.message; return; }
     $("status").textContent = '"' + q + '": ' + data.total + " barang" + (data.total > 30 ? " (ditampilkan 30)" : "");
@@ -51,10 +73,17 @@ async function cari(q) {
       baris(k, x.nama, true);
       baris(k, "No. " + x.material);
       baris(k, "Stok: " + x.stok + " " + x.satuan);
-      if (x.rak) baris(k, "RAK: " + x.rak);
-      else if (x.lemari) baris(k, "LEMARI: " + x.lemari);
+      if (x.rak || x.lemari) {
+        baris(k, x.rak ? "RAK: " + x.rak : "LEMARI: " + x.lemari);
+        baris(k, "Ketuk untuk lihat denah ›").className = "lihat";
+        k.classList.add("bisa");
+        k.onclick = () => bukaDenah(x, gudang);
+      } else {
+        baris(k, "Lokasi rak belum diisi");
+      }
       $("hasil").appendChild(k);
     });
+    if (data.total === 1 && (data.items[0].rak || data.items[0].lemari)) bukaDenah(data.items[0], gudang);
   } catch (e) {
     $("status").textContent = "Gagal mengambil data. Periksa internet dan deploy aplikasi.";
   }
@@ -72,7 +101,7 @@ if (!SR) {
     try { rec.start(); $("status").textContent = "Mendengarkan..."; } catch (e) {}
   };
   rec.onresult = e => {
-    let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "");
+    let q = e.results[0][0].transcript.trim().replace(/[.?!]+$/, "").replace(/\bnomor\b/gi, "no");
     if (/^[\d\s.\-]+$/.test(q)) q = q.replace(/\D/g, "");
     cari(q);
   };
