@@ -78,6 +78,31 @@ function bukaDenah(x, gudang) {
   $("denah").style.display = "flex";
 }
 
+function sebutNamaLain(material) {
+  const Suara = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const konfirmasi = async teks => {
+    const alias = prompt("Nama lain untuk " + material, teks);
+    if (!alias || !alias.trim()) return;
+        $("status").textContent = "Menyimpan...";
+    try {
+      const res = await fetch(APP + "?" + new URLSearchParams({ api: "alias", material: material, alias: alias.trim() }));
+      const data = await res.json();
+      alert(data.message);
+      $("status").textContent = data.message;
+    } catch (e) {
+      $("status").textContent = "Gagal menyimpan. Periksa internet dan deploy.";
+    }
+  };
+  if (!Suara) return konfirmasi("");
+  const r = new Suara();
+  r.lang = "id-ID";
+  let dapat = false;
+  r.onresult = e => { dapat = true; konfirmasi(e.results[0][0].transcript.replace(/[.?!]+$/, "")); };
+  r.onend = () => { if (!dapat) konfirmasi(""); };
+  $("status").textContent = "Sebutkan nama lainnya...";
+  r.start();
+}
+
 async function cari(q) {
   const gudang = $("lokasi").value;
   $("hasil").textContent = "";
@@ -110,6 +135,12 @@ async function cari(q) {
       } else {
         baris(k, "Lokasi rak belum diisi");
       }
+      const tambah = document.createElement("button");
+      tambah.type = "button";
+      tambah.textContent = "🎤 Tambah nama lain";
+      tambah.style.cssText = "background:#0756a3;color:#fff";
+      tambah.onclick = ev => { ev.stopPropagation(); sebutNamaLain(x.material); };
+      k.appendChild(tambah);
       $("hasil").appendChild(k);
     });
   } catch (e) {
