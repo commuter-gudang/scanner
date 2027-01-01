@@ -107,7 +107,6 @@ async function cari(q) {
       }
       $("hasil").appendChild(k);
     });
-    if (data.total === 1 && (data.items[0].rak || data.items[0].lemari)) bukaDenah(data.items[0], gudang);
   } catch (e) {
     $("status").textContent = "Gagal mengambil data. Periksa internet dan deploy aplikasi.";
   }
