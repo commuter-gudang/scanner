@@ -220,5 +220,30 @@ new MutationObserver(() => {
   };
 })();
 </script>
+  <style>
+#ketik{display:flex;gap:8px;margin:4px 0 10px}
+#ketik input{flex:1;min-width:0;min-height:54px;padding:0 16px;border:1px solid #cfdcec;border-radius:14px;font:600 16px Arial;box-sizing:border-box}
+#ketik button{width:auto;margin:0;padding:0 20px;background:#0756a3;color:#fff}
+</style>
+<script>
+(function(){
+  var kotak=document.createElement('form'); kotak.id='ketik';
+  var isi=document.createElement('input');
+  isi.type='search'; isi.placeholder='Ketik nama / nomor barang'; isi.enterKeyHint='search';
+  var tombol=document.createElement('button');
+  tombol.type='submit'; tombol.textContent='Cari';
+  kotak.append(isi,tombol);
+  $('mic').after(kotak);
+
+  kotak.onsubmit=function(e){
+    e.preventDefault();
+    var q=isi.value.trim();
+    if(!$('lokasi').value){ $('status').textContent='Pilih lokasi dulu.'; return; }
+    if(!q){ isi.focus(); return; }
+    isi.blur();
+    cari(q);
+  };
+})();
+</script>
 </body>
 </html>
