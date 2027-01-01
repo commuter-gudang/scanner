@@ -84,7 +84,16 @@ async function cari(q) {
     $("status").textContent = '"' + q + '": ' + data.total + " barang" + (data.total > 30 ? " (ditampilkan 30)" : "");
     data.items.forEach(x => {
       const k = document.createElement("div");
-      k.className = "kartu";
+            k.className = "kartu";
+      if (x.foto) {
+        const id = /google/.test(x.foto) && String(x.foto).match(/[-\w]{25,}/);
+        const img = document.createElement("img");
+        img.src = id ? "https://drive.google.com/thumbnail?id=" + id[0] + "&sz=w600" : x.foto;
+        img.alt = x.nama;
+        img.style.cssText = "width:100%;height:180px;object-fit:contain;background:#f1f5f9;border-radius:10px;margin-bottom:8px";
+        img.onerror = () => img.remove();
+        k.appendChild(img);
+      }
       baris(k, x.nama, true);
       baris(k, "No. " + x.material);
       baris(k, "Stok: " + x.stok + " " + x.satuan);
