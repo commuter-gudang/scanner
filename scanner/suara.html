@@ -171,5 +171,39 @@ new MutationObserver(() => {
   },500);
 })();
 </script>
+  <style>
+#radar{position:fixed;inset:0;z-index:2147483647;background:rgba(6,30,66,.94);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:800 20px Arial;text-align:center}
+#radar.on{display:flex}
+#radar .bulat{position:relative;width:240px;height:240px;margin-bottom:28px}
+#radar i{position:absolute;inset:0;border:3px solid #4da3ff;border-radius:50%;animation:denyut 2.4s ease-out infinite}
+#radar i:nth-child(2){animation-delay:.8s}
+#radar i:nth-child(3){animation-delay:1.6s}
+#radar .sapu{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(77,163,255,.6),transparent 90deg);animation:putar 1.5s linear infinite}
+#radar .pin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;animation:lompat 1s ease-in-out infinite}
+@keyframes denyut{from{transform:scale(.2);opacity:1}to{transform:scale(1.15);opacity:0}}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes lompat{50%{transform:translateY(-16px)}}
+</style>
+<div id="radar">
+  <div class="bulat"><i></i><i></i><i></i><div class="sapu"></div><div class="pin">📍</div></div>
+  <div>Mencari lokasi barang...</div>
+</div>
+<script>
+(function(){
+  var asli=window.fetch, layar=document.getElementById('radar'), jalan=0;
+  window.fetch=function(url){
+    var hasil=asli.apply(this,arguments);
+    if(String(url&&url.url||url).indexOf('api=suara')===-1) return hasil;
+    jalan++; layar.classList.add('on');
+    var mulai=Date.now();
+    function tutup(){
+      setTimeout(function(){ if(--jalan<=0){ jalan=0; layar.classList.remove('on'); } },
+        Math.max(0,1200-(Date.now()-mulai)));
+    }
+    hasil.then(tutup,tutup);
+    return hasil;
+  };
+})();
+</script>
 </body>
 </html>
