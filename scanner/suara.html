@@ -67,7 +67,9 @@ function baris(induk, teks, tebal) {
 function bukaDenah(x, gudang) {
   const jenis = x.rak ? "RAK" : "LEMARI";
   const nama = String(x.rak || x.lemari).split(/[,;]/)[0].trim().replace(/\.\d+\.\d+$/, "");
-  $("bingkai").src = APP + "?" + new URLSearchParams({ rak: nama, gudang: gudang, jenis: jenis, cari: x.material });
+    $("bingkai").src = APP + "?" + new URLSearchParams(gudang === "C006"
+    ? { arah: x.material, gudang: gudang }
+    : { rak: nama, gudang: gudang, jenis: jenis, cari: x.material });
   $("denah").style.display = "flex";
 }
 
