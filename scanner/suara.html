@@ -154,18 +154,18 @@ new MutationObserver(() => {
   <script>
 (function(){
   var NAMA={
-    C006:'Bukitduri',
-    C007:'',   // isi nama gudang
-    C008:'',
-    C009:'',
-    C013:'',
-    C020:''
+    C006:'BUKITDURI',
+    C007:'DEPOK',
+    C008:'BOGOR',
+    C009:'MANGGARAI',
+    C013:'PUSAT',
+    C020:'DEPO MANGGARAI'
   };
   setInterval(function(){
     document.querySelectorAll('select option').forEach(function(o){
       var kode=o.value.trim().toUpperCase();
       if(!NAMA[kode]) return;
-      var teks=kode+' - '+NAMA[kode];
+      var teks=kode+' — '+NAMA[kode];
       if(o.textContent!==teks){ o.value=kode; o.textContent=teks; }
     });
   },500);
