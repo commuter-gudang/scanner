@@ -52,8 +52,17 @@ const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZix
 const $ = id => document.getElementById(id);
 $("kembali").onclick = () => parent.postMessage({ aksi: "tutupSuara" }, location.origin);
 $("lokasi").value = new URLSearchParams(location.search).get("lokasi") || "";
+function kodeAkses() {
+  let k = localStorage.getItem("kodeSuara");
+  if (!k) {
+    k = (prompt("Masukkan kode akses") || "").trim().toUpperCase();
+    if (k) localStorage.setItem("kodeSuara", k);
+  }
+  return k;
+}
+const cekKode = pesan => { if (pesan === "Kode akses salah") localStorage.removeItem("kodeSuara"); };
 const panaskan = () => {
-  if ($("lokasi").value) new Image().src = APP + "?api=suara&q=&lokasi=" + $("lokasi").value + "&t=" + Date.now();
+  if ($("lokasi").value) new Image().src = APP + "?api=suara&q=&lokasi=" + $("lokasi").value + "&kode=" + encodeURIComponent(localStorage.getItem("kodeSuara") || "") + "&t=" + Date.now();
 };
 $("lokasi").addEventListener("change", panaskan);
 panaskan();
@@ -85,9 +94,9 @@ function sebutNamaLain(material) {
     if (!alias || !alias.trim()) return;
         $("status").textContent = "Menyimpan...";
     try {
-      const res = await fetch(APP + "?" + new URLSearchParams({ api: "alias", material: material, alias: alias.trim() }));
+      const res = await fetch(APP + "?" + new URLSearchParams({ api: "alias", material: material, alias: alias.trim(), kode: kodeAkses() }));
       const data = await res.json();
-      alert(data.message);
+      cekKode(data.message); alert(data.message);
       $("status").textContent = data.message;
     } catch (e) {
       $("status").textContent = "Gagal menyimpan. Periksa internet dan deploy.";
@@ -108,9 +117,9 @@ async function cari(q) {
   $("hasil").textContent = "";
   $("status").textContent = 'Mencari "' + q + '"...';
   try {
-    const res = await fetch(APP + "?api=suara&lokasi=" + encodeURIComponent(gudang) + "&q=" + encodeURIComponent(q));
+    const res = await fetch(APP + "?api=suara&lokasi=" + encodeURIComponent(gudang) + "&q=" + encodeURIComponent(q) + "&kode=" + encodeURIComponent(kodeAkses()));
     const data = await res.json();
-    if (!data.success) { $("status").textContent = data.message; return; }
+    if (!data.success) { cekKode(data.message); $("status").textContent = data.message; return; }
     $("status").textContent = '"' + q + '": ' + data.total + " barang" + (data.total > 30 ? " (ditampilkan 30)" : "");
     data.items.forEach(x => {
       const k = document.createElement("div");
