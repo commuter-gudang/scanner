@@ -52,6 +52,11 @@ const APP = "https://script.google.com/macros/s/AKfycbyg6ECx9XCEbAKL98DkU6tebZix
 const $ = id => document.getElementById(id);
 $("kembali").onclick = () => parent.postMessage({ aksi: "tutupSuara" }, location.origin);
 $("lokasi").value = new URLSearchParams(location.search).get("lokasi") || "";
+const panaskan = () => {
+  if ($("lokasi").value) new Image().src = APP + "?api=suara&q=&lokasi=" + $("lokasi").value + "&t=" + Date.now();
+};
+$("lokasi").addEventListener("change", panaskan);
+panaskan();
 $("tutupDenah").onclick = () => {
   $("denah").style.display = "none";
   $("bingkai").src = "about:blank";
@@ -208,7 +213,7 @@ new MutationObserver(() => {
     var mulai=Date.now();
     function tutup(){
       setTimeout(function(){ if(--jalan<=0){ jalan=0; layar.classList.remove('on'); } },
-        Math.max(0,1200-(Date.now()-mulai)));
+        Math.max(0,300-(Date.now()-mulai)));
     }
     hasil.then(tutup,tutup);
     return hasil;
